@@ -1,0 +1,106 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every finite group $G$ and every prime $p$, the group algebra $\\mathbb{Z}_{(p)}G$ is semiperfect if and only if the positive image of the decomposition map contains the positive image of the Cartan map.\n\n$$\\alpha\\bigl(G^+(\\mathbb{Q}G)\\bigr)\\supseteq\\beta\\bigl(K^+(\\mathbb{F}_pG)\\bigr).$$",
+      "id": "universal-equivalence",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (G : Type) [Group G] [Finite G] (p : ℕ) [Fact p.Prime],\n    JRConjecture9.LiftsResidueIdempotents G p ↔ JRConjecture9.PositiveInclusion G p",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here $\\mathbb{Z}_{(p)}$ is the localization of $\\mathbb{Z}$ at $(p)$, with fraction field $\\mathbb{Q}$ and residue field $\\mathbb{F}_p$.",
+      "id": "local-coefficients",
+      "lean_fragment": "def JRConjecture9.primeAt (p : ℕ) : Ideal ℤ := Ideal.span {(p : ℤ)}\n\ninstance JRConjecture9.instPrimeAt (p : ℕ) [Fact p.Prime] : (JRConjecture9.primeAt p).IsPrime :=\n  Ideal.isPrime_span_singleton_of_prime\n    (Int.prime_iff_natAbs_prime.mpr (by simpa using (Fact.out : p.Prime)))\n\nabbrev JRConjecture9.LocalAt (p : ℕ) [Fact p.Prime] :=\n  Localization.AtPrime (JRConjecture9.primeAt p)\n\nnoncomputable def JRConjecture9.residueAt (p : ℕ) [Fact p.Prime] :\n    JRConjecture9.LocalAt p →+* ZMod p :=\n  IsLocalization.lift (g := Int.castRingHom (ZMod p))\n    fun (y : (JRConjecture9.primeAt p).primeCompl) => by\n      rw [isUnit_iff_ne_zero]\n      intro hy\n      exact y.property (show (y : ℤ) ∈ JRConjecture9.primeAt p from\n        Ideal.mem_span_singleton.mpr ((ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hy))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a ring $R$, $G(R)$ is the Grothendieck group of finitely generated left modules, with the short exact sequence relations, and $K(R)$ is the Grothendieck group of finitely generated projective left modules. The superscript $+$ denotes the submonoid of nonnegative sums of module classes.",
+      "id": "grothendieck-classes",
+      "lean_fragment": "structure JRConjecture9.FGModule (R : Type) [Ring R] where\n  carrier : Type\n  [addCommGroup : AddCommGroup carrier]\n  [module : Module R carrier]\n  [finite : Module.Finite R carrier]\n\ninstance JRConjecture9.FGModule.instAddCommGroup {R : Type} [Ring R]\n    (M : JRConjecture9.FGModule R) : AddCommGroup M.carrier := M.addCommGroup\n\ninstance JRConjecture9.FGModule.instModule {R : Type} [Ring R]\n    (M : JRConjecture9.FGModule R) : Module R M.carrier := M.module\n\ninstance JRConjecture9.FGModule.instFinite {R : Type} [Ring R]\n    (M : JRConjecture9.FGModule R) : Module.Finite R M.carrier := M.finite\n\n/-- Isomorphism and short exact sequence relations for the Grothendieck group. -/\ninductive JRConjecture9.Relation {R : Type} [Ring R] :\n    FreeAbelianGroup (JRConjecture9.FGModule R) → Prop\n  | iso (X Y : JRConjecture9.FGModule R) (e : X.carrier ≃ₗ[R] Y.carrier) :\n      JRConjecture9.Relation (FreeAbelianGroup.of X - FreeAbelianGroup.of Y)\n  | exact (X Y Z : JRConjecture9.FGModule R)\n      (f : X.carrier →ₗ[R] Y.carrier) (g : Y.carrier →ₗ[R] Z.carrier)\n      (hf : Function.Injective f) (hg : Function.Surjective g)\n      (h : LinearMap.range f = LinearMap.ker g) :\n      JRConjecture9.Relation\n        (FreeAbelianGroup.of Y - (FreeAbelianGroup.of X + FreeAbelianGroup.of Z))\n\ndef JRConjecture9.relations (R : Type) [Ring R] :\n    AddSubgroup (FreeAbelianGroup (JRConjecture9.FGModule R)) :=\n  AddSubgroup.closure {x | JRConjecture9.Relation x}\n\nabbrev JRConjecture9.G0 (R : Type) [Ring R] :=\n  FreeAbelianGroup (JRConjecture9.FGModule R) ⧸ JRConjecture9.relations R\n\ndef JRConjecture9.moduleClass {R : Type} [Ring R] (M : JRConjecture9.FGModule R) :\n    JRConjecture9.G0 R :=\n  QuotientAddGroup.mk' (JRConjecture9.relations R) (FreeAbelianGroup.of M)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The decomposition map $\\alpha$ takes the class of a rational representation to the class obtained by reducing a $G$-stable $\\mathbb{Z}_{(p)}$-lattice modulo $p$. The Cartan map $\\beta$ sends a projective module's class to its class in $G(\\mathbb{F}_pG)$.",
+      "id": "decomposition-and-cartan",
+      "lean_fragment": "structure JRConjecture9.BasedLattice (O G : Type) [CommRing O] [Group G] where\n  ι : Type\n  [fintype : Fintype ι]\n  [decEq : DecidableEq ι]\n  action : G →* Matrix ι ι O\n\ninstance JRConjecture9.BasedLattice.instFintype {O G : Type} [CommRing O] [Group G]\n    (L : JRConjecture9.BasedLattice O G) : Fintype L.ι := L.fintype\n\ninstance JRConjecture9.BasedLattice.instDecidableEq {O G : Type} [CommRing O] [Group G]\n    (L : JRConjecture9.BasedLattice O G) : DecidableEq L.ι := L.decEq\n\n/-- Scalar extension acts entrywise on the matrices in the chosen basis. -/\nnoncomputable def JRConjecture9.BasedLattice.extend {O G S : Type}\n    [CommRing O] [Group G] [CommRing S]\n    (L : JRConjecture9.BasedLattice O G) (f : O →+* S) :\n    Representation S G (L.ι → S) :=\n  (LinearMap.toMatrixAlgEquiv' :\n    ((L.ι → S) →ₗ[S] (L.ι → S)) ≃ₐ[S] Matrix L.ι L.ι S).symm.toMonoidHom.comp\n      (f.mapMatrix.toMonoidHom.comp L.action)\n\nnoncomputable abbrev JRConjecture9.BasedLattice.extendedModule {O G S : Type}\n    [CommRing O] [Group G] [CommRing S]\n    (L : JRConjecture9.BasedLattice O G) (f : O →+* S) :\n    JRConjecture9.FGModule (MonoidAlgebra S G) := by\n  let σ := L.extend f\n  letI : Module.Finite (MonoidAlgebra S G) σ.asModule :=\n    Module.Finite.of_restrictScalars_finite S (MonoidAlgebra S G) σ.asModule\n  exact ⟨σ.asModule⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Equivalently, for every finitely generated projective $\\mathbb{F}_pG$-module $P$, there is a $G$-stable finite free $\\mathbb{Z}_{(p)}$-lattice $L$ with $[\\mathbb{F}_p\\otimes_{\\mathbb{Z}_{(p)}} L]=[P]$ in $G(\\mathbb{F}_pG)$.",
+      "id": "positive-image-condition",
+      "lean_fragment": "def JRConjecture9.PositiveInclusion (G : Type) [Group G] (p : ℕ) [Fact p.Prime] : Prop :=\n  ∀ P : JRConjecture9.FGModule (MonoidAlgebra (ZMod p) G),\n    Module.Projective (MonoidAlgebra (ZMod p) G) P.carrier →\n    ∃ L : JRConjecture9.BasedLattice (JRConjecture9.LocalAt p) G,\n      JRConjecture9.moduleClass (L.extendedModule (JRConjecture9.residueAt p)) =\n        JRConjecture9.moduleClass P",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "By Proposition 7(2) and Proposition 1.4, semiperfectness of $\\mathbb{Z}_{(p)}G$ is equivalent to every idempotent in $\\mathbb{F}_pG$ lifting to an idempotent in $\\mathbb{Z}_{(p)}G$.",
+      "id": "semiperfectness-criterion",
+      "lean_fragment": "def JRConjecture9.LiftsResidueIdempotents (G : Type) [Group G]\n    (p : ℕ) [Fact p.Prime] : Prop :=\n  ∀ e : MonoidAlgebra (ZMod p) G, e * e = e →\n    ∃ lift : MonoidAlgebra (JRConjecture9.LocalAt p) G, lift * lift = lift ∧\n      ∀ g : G, JRConjecture9.residueAt p (MonoidAlgebra.coeffEquiv lift g) =\n        MonoidAlgebra.coeffEquiv e g",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-e782fa895ba4980808dd50a1888c754c701001ec",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes the full universal equivalence using coefficientwise idempotent lifts and equality of actual finite free lattice reduction classes in the residue Grothendieck group. The source establishes the forward implication and a split Sylow special case.",
+      "credit": "Dylan Johnston and Dmitriy Rumynin, Conjecture 9 (arXiv:2507.21316v2, p. 3), Propositions 7(2), 1.4, 3.1 and 3.2. TrureTuring later refutes the converse at the dicyclic group of order twelve and prime two, in the fixed Conjecture.result declaration.",
+      "motivation": "For a finite group and prime, classify when the group algebra over the noncomplete localization of the integers is semiperfect. Positive decomposition and Cartan classes provide a representation-theoretic test for this idempotent lifting question.",
+      "statement": "For every finite group $G$ and every prime $p$, the group algebra $\\mathbb{Z}_{(p)}G$ is semiperfect if and only if the positive image of the decomposition map contains the positive image of the Cartan map.\n\n$$\\alpha\\bigl(G^+(\\mathbb{Q}G)\\bigr)\\supseteq\\beta\\bigl(K^+(\\mathbb{F}_pG)\\bigr).$$",
+      "title": "Johnston–Rumynin Conjecture 9 on semiperfectness of localized group algebras"
+    },
+    "zh": {
+      "contribution": "目标将完整的全称双向等价形式化为逐系数的剩余幂等元提升与有限自由稳定格约化后的 Grothendieck 类相等。论文证明了正向蕴含及 Sylow 子群正规且有补群时的等价。",
+      "credit": "Dylan Johnston 与 Dmitriy Rumynin 在 arXiv:2507.21316v2 第 3 页提出猜想 9，并在命题 7(2)、1.4、3.1 与 3.2 给出相关结果。TrureTuring 的固定声明 Conjecture.result 用 12 阶双循环群和素数 2 否证一般逆向蕴含。",
+      "motivation": "对有限群及素数，研究非完备局部化整数环上的群代数何时为半完美环。猜想以分解映射和 Cartan 映射的正像包含关系作为幂等元提升的表示论判据。",
+      "statement": "对任意有限群 $G$ 和任意素数 $p$，群代数 $\\mathbb{Z}_{(p)}G$ 是半完美环，当且仅当分解映射的正像包含 Cartan 映射的正像。\n\n$$\\alpha\\bigl(G^+(\\mathbb{Q}G)\\bigr)\\supseteq\\beta\\bigl(K^+(\\mathbb{F}_pG)\\bigr).$$",
+      "title": "Johnston–Rumynin 猜想 9：局部化群代数的半完美性"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-031545-81B6-JRSemiperfectGroupAlgebras",
+  "review_scope": {
+    "boundary_cases": "The trivial group, prime two, both ordinary and modular cases, zero modules, rank-zero lattices, zero and identity idempotents, and arbitrary finite direct sums remain within the quantified domains.",
+    "correspondence": {
+      "conclusion": "LiftsResidueIdempotents G p if and only if PositiveInclusion G p preserves the full biconditional and the containment direction in Conjecture 9.",
+      "correspondence": "Proposition 7(2) and Proposition 1.4 identify the left predicate with semiperfectness. The page 9 display identifies the right predicate with containment of positive images, since finite direct sums of lattices realize nonnegative sums and every finite free lattice extends rationally.",
+      "definitions": "LocalAt and residueAt implement localized integer coefficients and reduction to the prime residue field. FGModule and Relation define additive Grothendieck classes, and BasedLattice represents finite free stable group lattices.",
+      "hypotheses": "Every finite group and every natural prime is quantified. The class condition ranges over finitely generated projectives and requires a finite free stable lattice for each. The original source imposes no splitting hypothesis on the conjecture.",
+      "reviewer": "site-review-L8Ypy5kHEjtY0MIWQLwJVNb-x4_zCagyLf67OPDXU-g",
+      "scope": "This is Conjecture 9 as stated, including modular and ordinary primes. Proposition 3.1 proves one direction and Proposition 3.2 covers a special class of groups. Problem 6 is the distinct general classification question.",
+      "source_statement": "The entire frozen original statement matches arXiv:2507.21316v2, page 3, Conjecture 9, following display (3), with the equivalent residue idempotent and lattice descriptions on pages 2, 4 and 9."
+    },
+    "dependencies": "Mathlib provides the underlying ring, group algebra, localization, quotient, matrix, representation and projective-module constructions. Mathematical correspondence relies on the cited paper’s Proposition 7(2), Proposition 1.4 and page 9 description. The proof of the frozen target’s negation is a separate submission.",
+    "domains": "Finite groups, natural primes, the localized integer and residue group algebras, finitely generated left modules, projective representatives and finite free stable lattices are all represented with their intended domains.",
+    "nonvacuity": "There are finite groups and primes, including the fixed counterexample at order twelve and prime two. Regular and zero projective modules and trivial stable lattices supply concrete objects of the class condition.",
+    "preparer": "site-publication-e782fa895ba4980808dd50a1888c754c701001ec",
+    "reviewer": "site-review-L8Ypy5kHEjtY0MIWQLwJVNb-x4_zCagyLf67OPDXU-g",
+    "source_sha256": "1aa917189027e7acc1d928f4eb85831b02320ad6df6d375b4ee8e027fdd34bac",
+    "target_digest": "3d38484e74ebdbfd72a19f8de9456b155b3530d4bf750f4fcf910e1d4e2cc7ab"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Dylan Johnston",
+      "Dmitriy Rumynin"
+    ],
+    "locator": "Introduction, Conjecture 9, printed and PDF p. 3, immediately after display (3).",
+    "path": "README.md",
+    "prior_credit": "Johnston and Rumynin pose Conjecture 9, prove the forward implication in Proposition 3.1, and prove the equivalence under the splitting hypothesis in Proposition 3.2. TrureTuring's D5.S3.FiniteGroups.GroupAlgebra.DicyclicAtTwo.Conjecture.result refutes the full equivalence at the dicyclic group of order twelve and p = 2.",
+    "revision": "e782fa895ba4980808dd50a1888c754c701001ec",
+    "sha256": "1aa917189027e7acc1d928f4eb85831b02320ad6df6d375b4ee8e027fdd34bac"
+  },
+  "source_digest": "1aa917189027e7acc1d928f4eb85831b02320ad6df6d375b4ee8e027fdd34bac",
+  "sources": {
+    "README.md": {
+      "sha256": "1aa917189027e7acc1d928f4eb85831b02320ad6df6d375b4ee8e027fdd34bac"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- A finitely generated left module used as a generator of the Grothendieck group. -/\nstructure JRConjecture9.FGModule (R : Type) [Ring R] where\n  carrier : Type\n  [addCommGroup : AddCommGroup carrier]\n  [module : Module R carrier]\n  [finite : Module.Finite R carrier]\n\ninstance JRConjecture9.FGModule.instAddCommGroup {R : Type} [Ring R]\n    (M : JRConjecture9.FGModule R) : AddCommGroup M.carrier := M.addCommGroup\n\ninstance JRConjecture9.FGModule.instModule {R : Type} [Ring R]\n    (M : JRConjecture9.FGModule R) : Module R M.carrier := M.module\n\ninstance JRConjecture9.FGModule.instFinite {R : Type} [Ring R]\n    (M : JRConjecture9.FGModule R) : Module.Finite R M.carrier := M.finite\n\n/-- Isomorphism and short exact sequence relations for the Grothendieck group. -/\ninductive JRConjecture9.Relation {R : Type} [Ring R] :\n    FreeAbelianGroup (JRConjecture9.FGModule R) → Prop\n  | iso (X Y : JRConjecture9.FGModule R) (e : X.carrier ≃ₗ[R] Y.carrier) :\n      JRConjecture9.Relation (FreeAbelianGroup.of X - FreeAbelianGroup.of Y)\n  | exact (X Y Z : JRConjecture9.FGModule R)\n      (f : X.carrier →ₗ[R] Y.carrier) (g : Y.carrier →ₗ[R] Z.carrier)\n      (hf : Function.Injective f) (hg : Function.Surjective g)\n      (h : LinearMap.range f = LinearMap.ker g) :\n      JRConjecture9.Relation\n        (FreeAbelianGroup.of Y - (FreeAbelianGroup.of X + FreeAbelianGroup.of Z))\n\ndef JRConjecture9.relations (R : Type) [Ring R] :\n    AddSubgroup (FreeAbelianGroup (JRConjecture9.FGModule R)) :=\n  AddSubgroup.closure {x | JRConjecture9.Relation x}\n\nabbrev JRConjecture9.G0 (R : Type) [Ring R] :=\n  FreeAbelianGroup (JRConjecture9.FGModule R) ⧸ JRConjecture9.relations R\n\ndef JRConjecture9.moduleClass {R : Type} [Ring R] (M : JRConjecture9.FGModule R) :\n    JRConjecture9.G0 R :=\n  QuotientAddGroup.mk' (JRConjecture9.relations R) (FreeAbelianGroup.of M)\n\ndef JRConjecture9.primeAt (p : ℕ) : Ideal ℤ := Ideal.span {(p : ℤ)}\n\ninstance JRConjecture9.instPrimeAt (p : ℕ) [Fact p.Prime] : (JRConjecture9.primeAt p).IsPrime :=\n  Ideal.isPrime_span_singleton_of_prime\n    (Int.prime_iff_natAbs_prime.mpr (by simpa using (Fact.out : p.Prime)))\n\nabbrev JRConjecture9.LocalAt (p : ℕ) [Fact p.Prime] :=\n  Localization.AtPrime (JRConjecture9.primeAt p)\n\nnoncomputable def JRConjecture9.residueAt (p : ℕ) [Fact p.Prime] :\n    JRConjecture9.LocalAt p →+* ZMod p :=\n  IsLocalization.lift (g := Int.castRingHom (ZMod p))\n    fun (y : (JRConjecture9.primeAt p).primeCompl) => by\n      rw [isUnit_iff_ne_zero]\n      intro hy\n      exact y.property (show (y : ℤ) ∈ JRConjecture9.primeAt p from\n        Ideal.mem_span_singleton.mpr ((ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hy))\n\n/-- A finite free lattice with a group action in a chosen basis. -/\nstructure JRConjecture9.BasedLattice (O G : Type) [CommRing O] [Group G] where\n  ι : Type\n  [fintype : Fintype ι]\n  [decEq : DecidableEq ι]\n  action : G →* Matrix ι ι O\n\ninstance JRConjecture9.BasedLattice.instFintype {O G : Type} [CommRing O] [Group G]\n    (L : JRConjecture9.BasedLattice O G) : Fintype L.ι := L.fintype\n\ninstance JRConjecture9.BasedLattice.instDecidableEq {O G : Type} [CommRing O] [Group G]\n    (L : JRConjecture9.BasedLattice O G) : DecidableEq L.ι := L.decEq\n\n/-- Scalar extension acts entrywise on the matrices in the chosen basis. -/\nnoncomputable def JRConjecture9.BasedLattice.extend {O G S : Type}\n    [CommRing O] [Group G] [CommRing S]\n    (L : JRConjecture9.BasedLattice O G) (f : O →+* S) :\n    Representation S G (L.ι → S) :=\n  (LinearMap.toMatrixAlgEquiv' :\n    ((L.ι → S) →ₗ[S] (L.ι → S)) ≃ₐ[S] Matrix L.ι L.ι S).symm.toMonoidHom.comp\n      (f.mapMatrix.toMonoidHom.comp L.action)\n\nnoncomputable abbrev JRConjecture9.BasedLattice.extendedModule {O G S : Type}\n    [CommRing O] [Group G] [CommRing S]\n    (L : JRConjecture9.BasedLattice O G) (f : O →+* S) :\n    JRConjecture9.FGModule (MonoidAlgebra S G) := by\n  let σ := L.extend f\n  letI : Module.Finite (MonoidAlgebra S G) σ.asModule :=\n    Module.Finite.of_restrictScalars_finite S (MonoidAlgebra S G) σ.asModule\n  exact ⟨σ.asModule⟩\n\n/-- Every positive Cartan class is the class of the reduction of a lattice. -/\ndef JRConjecture9.PositiveInclusion (G : Type) [Group G] (p : ℕ) [Fact p.Prime] : Prop :=\n  ∀ P : JRConjecture9.FGModule (MonoidAlgebra (ZMod p) G),\n    Module.Projective (MonoidAlgebra (ZMod p) G) P.carrier →\n    ∃ L : JRConjecture9.BasedLattice (JRConjecture9.LocalAt p) G,\n      JRConjecture9.moduleClass (L.extendedModule (JRConjecture9.residueAt p)) =\n        JRConjecture9.moduleClass P\n\n/-- The semiperfectness criterion for these group algebras from Proposition 7(2). -/\ndef JRConjecture9.LiftsResidueIdempotents (G : Type) [Group G]\n    (p : ℕ) [Fact p.Prime] : Prop :=\n  ∀ e : MonoidAlgebra (ZMod p) G, e * e = e →\n    ∃ lift : MonoidAlgebra (JRConjecture9.LocalAt p) G, lift * lift = lift ∧\n      ∀ g : G, JRConjecture9.residueAt p (MonoidAlgebra.coeffEquiv lift g) =\n        MonoidAlgebra.coeffEquiv e g\n\n/-- Johnston–Rumynin Conjecture 9 for finite groups and prime numbers. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (G : Type) [Group G] [Finite G] (p : ℕ) [Fact p.Prime],\n    JRConjecture9.LiftsResidueIdempotents G p ↔ JRConjecture9.PositiveInclusion G p\n",
+    "state": "preparing",
+    "target_digest": "3d38484e74ebdbfd72a19f8de9456b155b3530d4bf750f4fcf910e1d4e2cc7ab"
+  },
+  "target_id": "proposition"
+}
