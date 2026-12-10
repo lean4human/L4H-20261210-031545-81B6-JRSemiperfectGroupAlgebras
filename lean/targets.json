@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-031545-81B6-JRSemiperfectGroupAlgebras",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every finite group $G$ and every prime $p$, the group algebra $\\mathbb{Z}_{(p)}G$ is semiperfect if and only if the positive image of the decomposition map contains the positive image of the Cartan map.\n\n$$\\alpha\\bigl(G^+(\\mathbb{Q}G)\\bigr)\\supseteq\\beta\\bigl(K^+(\\mathbb{F}_pG)\\bigr).$$",
+          "title": "Johnston–Rumynin Conjecture 9 on semiperfectness of localized group algebras",
+          "value": "The conjecture asks whether a test on decomposition and Cartan classes can characterize idempotent lifting over a localized integer group algebra."
+        },
+        "zh": {
+          "statement": "对任意有限群 $G$ 和任意素数 $p$，群代数 $\\mathbb{Z}_{(p)}G$ 是半完美环，当且仅当分解映射的正像包含 Cartan 映射的正像。\n\n$$\\alpha\\bigl(G^+(\\mathbb{Q}G)\\bigr)\\supseteq\\beta\\bigl(K^+(\\mathbb{F}_pG)\\bigr).$$",
+          "title": "Johnston–Rumynin 猜想 9：局部化群代数的半完美性",
+          "value": "该猜想询问分解映射与 Cartan 映射给出的模类条件能否刻画局部化整数群代数中的幂等元提升。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Dylan Johnston",
+          "Dmitriy Rumynin"
+        ],
+        "locator": "Introduction, Conjecture 9, printed and PDF p. 3, immediately after display (3).",
+        "path": "README.md",
+        "prior_credit": "Johnston and Rumynin pose Conjecture 9, prove the forward implication in Proposition 3.1, and prove the equivalence under the splitting hypothesis in Proposition 3.2. TrureTuring's D5.S3.FiniteGroups.GroupAlgebra.DicyclicAtTwo.Conjecture.result refutes the full equivalence at the dicyclic group of order twelve and p = 2.",
+        "revision": "e782fa895ba4980808dd50a1888c754c701001ec",
+        "sha256": "1aa917189027e7acc1d928f4eb85831b02320ad6df6d375b4ee8e027fdd34bac"
+      },
+      "state": "preparing",
+      "target_digest": "3d38484e74ebdbfd72a19f8de9456b155b3530d4bf750f4fcf910e1d4e2cc7ab"
+    }
+  }
 }
