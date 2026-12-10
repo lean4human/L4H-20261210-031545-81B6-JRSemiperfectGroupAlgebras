@@ -24,6 +24,30 @@
           "value": "该猜想询问分解映射与 Cartan 映射给出的模类条件能否刻画局部化整数群代数中的幂等元提升。"
         }
       },
+      "review": {
+        "boundary_cases": "The trivial group, prime two, both ordinary and modular cases, zero modules, rank-zero lattices, zero and identity idempotents, and arbitrary finite direct sums remain within the quantified domains.",
+        "correspondence": {
+          "conclusion": "LiftsResidueIdempotents G p if and only if PositiveInclusion G p preserves the full biconditional and the containment direction in Conjecture 9.",
+          "correspondence": "Proposition 7(2) and Proposition 1.4 identify the left predicate with semiperfectness. The page 9 display identifies the right predicate with containment of positive images, since finite direct sums of lattices realize nonnegative sums and every finite free lattice extends rationally.",
+          "definitions": "LocalAt and residueAt implement localized integer coefficients and reduction to the prime residue field. FGModule and Relation define additive Grothendieck classes, and BasedLattice represents finite free stable group lattices.",
+          "hypotheses": "Every finite group and every natural prime is quantified. The class condition ranges over finitely generated projectives and requires a finite free stable lattice for each. The original source imposes no splitting hypothesis on the conjecture.",
+          "reviewer": "site-review-L8Ypy5kHEjtY0MIWQLwJVNb-x4_zCagyLf67OPDXU-g",
+          "scope": "This is Conjecture 9 as stated, including modular and ordinary primes. Proposition 3.1 proves one direction and Proposition 3.2 covers a special class of groups. Problem 6 is the distinct general classification question.",
+          "source_statement": "The entire frozen original statement matches arXiv:2507.21316v2, page 3, Conjecture 9, following display (3), with the equivalent residue idempotent and lattice descriptions on pages 2, 4 and 9."
+        },
+        "dependencies": "Mathlib provides the underlying ring, group algebra, localization, quotient, matrix, representation and projective-module constructions. Mathematical correspondence relies on the cited paper’s Proposition 7(2), Proposition 1.4 and page 9 description. The proof of the frozen target’s negation is a separate submission.",
+        "domains": "Finite groups, natural primes, the localized integer and residue group algebras, finitely generated left modules, projective representatives and finite free stable lattices are all represented with their intended domains.",
+        "evidence": {
+          "audit_sha256": "4de989f21b03e3e695b99ad28760586d0b830cae7b07dc3ba8c12e00ad6301f4",
+          "owner_pull_request": 1,
+          "proposal_sha256": "017951a9aa41fa41cb038142e4bc11f1a66a5697bc2041f52ddf6245724adfcd"
+        },
+        "nonvacuity": "There are finite groups and primes, including the fixed counterexample at order twelve and prime two. Regular and zero projective modules and trivial stable lattices supply concrete objects of the class condition.",
+        "preparer": "site-publication-e782fa895ba4980808dd50a1888c754c701001ec",
+        "reviewer": "site-review-L8Ypy5kHEjtY0MIWQLwJVNb-x4_zCagyLf67OPDXU-g",
+        "source_sha256": "1aa917189027e7acc1d928f4eb85831b02320ad6df6d375b4ee8e027fdd34bac",
+        "target_digest": "3d38484e74ebdbfd72a19f8de9456b155b3530d4bf750f4fcf910e1d4e2cc7ab"
+      },
       "source": {
         "authors": [
           "Dylan Johnston",
@@ -35,7 +59,7 @@
         "revision": "e782fa895ba4980808dd50a1888c754c701001ec",
         "sha256": "1aa917189027e7acc1d928f4eb85831b02320ad6df6d375b4ee8e027fdd34bac"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "3d38484e74ebdbfd72a19f8de9456b155b3530d4bf750f4fcf910e1d4e2cc7ab"
     }
   }
