@@ -80,10 +80,12 @@ private theorem jrNoLiftAtTwo [Fact (Nat.Prime 2)] :
   apply MonoidAlgebra.coeff_injective
   apply Finsupp.ext
   intro g
-  rw [MonoidAlgebra.coeff_mapRingHom]
   have hg := hCoeff g
   rw [jrResidueAtTwo] at hg
-  exact hg
+  first
+  | exact hg
+  | erw [MonoidAlgebra.coeff_mapRingHom]
+    exact hg
 
 theorem wishpool_disproof : ¬ wishpool_target_prop := by
   intro h
